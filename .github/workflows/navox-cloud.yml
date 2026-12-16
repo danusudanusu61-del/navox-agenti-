@@ -1,0 +1,61 @@
+name: NAVOX cloud mode
+# Runs NAVOX tasks in the cloud (works when the phone is off) and pushes results via ntfy.sh.
+# Scheduled runs only happen on the default branch. No Gradle / APK build here.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Run a task now: a task id from navox-cloud/tasks.json, or "all"'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: navox-cloud
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check secrets
+        id: chk
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then
+            echo "NTFY_TOPIC secret not set - NAVOX cloud mode is off. Exiting quietly."
+            echo "on=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.on == 'true'
+        with:
+          sparse-checkout: navox-cloud
+      - name: Restore last-run state
+        if: steps.chk.outputs.on == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: navox-cloud-state
+          key: navox-cloud-state-${{ github.run_id }}
+          restore-keys: navox-cloud-state-
+      - name: Run due tasks
+        id: run
+        if: steps.chk.outputs.on == 'true'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NAVOX_FORCE: ${{ github.event.inputs.force }}
+          NAVOX_STATE: navox-cloud-state/state.json
+        run: |
+          mkdir -p navox-cloud-state
+          python3 navox-cloud/run.py
+      - name: Save last-run state
+        if: steps.chk.outputs.on == 'true' && steps.run.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: navox-cloud-state
+          key: navox-cloud-state-${{ github.run_id }}
