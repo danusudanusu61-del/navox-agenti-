@@ -176,6 +176,8 @@ jobs:
           echo "USING BUNDLE: $B"
           test -n "$B"
           awk '/^@@@FILE /{f=$2; next} f{print > f}' "$B"
+          # v34 Holo mode: bundle MediaPipe (vision_bundle.mjs + wasm + hand_landmarker.task) from web/mp into the APK assets
+          if [ -d web/mp ]; then mkdir -p app/src/main/assets/mp && cp -r web/mp/. app/src/main/assets/mp/ && ls -la app/src/main/assets/mp; fi
           cp logo_fg.png app/src/main/res/drawable-nodpi/ic_launcher_fg.png
           curl -fL --retry 3 -o /tmp/vosk.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
           unzip -q /tmp/vosk.zip -d /tmp/voskm

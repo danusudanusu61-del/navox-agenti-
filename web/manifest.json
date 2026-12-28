@@ -1,0 +1,15 @@
+{
+  "name": "NAVOX AI",
+  "short_name": "NAVOX",
+  "description": "NAVOX AI, built by Naveen Kumar. J.A.R.V.I.S. style personal agent.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#03080E",
+  "theme_color": "#03080E",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
