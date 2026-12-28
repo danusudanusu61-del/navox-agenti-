@@ -1,0 +1,10 @@
+{
+  "_help": "NAVOX cloud mode. Times are IST (Asia/Kolkata), 24-hour HH:MM. type 'brief' = morning brief (weather + date + motivation). type 'ask' = the prompt is answered with live web search (Groq groq/compound) and pushed to your phone. Set enabled to false to pause a task. Edit this file on GitHub to add your own tasks.",
+  "city": {"name": "Guntur", "lat": 16.3067, "lon": 80.4365},
+  "tasks": [
+    {"id": "morning-brief", "type": "brief", "time": "07:00", "enabled": true},
+    {"id": "gold-price", "type": "ask", "time": "08:00", "enabled": true,
+     "title": "Gold price today",
+     "prompt": "What is today's 22 carat and 24 carat gold price per gram in Andhra Pradesh (Guntur / Vijayawada) in INR? Give the numbers first and say if it went up or down since yesterday."}
+  ]
+}
